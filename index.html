@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Sudan Earn App</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+/* 👤 البروفايل */
+.profile {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+}
+
+.avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    overflow: hidden;
+    border: 2px solid white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    margin: 15px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+}
+
+button {
+    width: 90%;
+    padding: 12px;
+    margin: 8px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.daily { background: #00c6ff; color: white; }
+.balance { background: #f7971e; color: white; }
+.invite { background: #43e97b; color: white; }
+.withdraw { background: #ff4d4d; color: white; }
+
+input {
+    width: 85%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin-top: 10px;
+}
+
+#result {
+    margin-top: 10px;
+    color: gold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- 👤 البروفايل -->
+<div class="profile">
+    <div class="avatar" id="avatar">👤</div>
+</div>
+
+<h2>💰 سودان ربح</h2>
+
+<div class="card">
+    <button class="daily" onclick="send('daily')">📅 تسجيل يومي</button>
+    <button class="balance" onclick="send('balance')">💰 رصيدي</button>
+    <button class="invite" onclick="send('invite')">👥 دعوة</button>
+</div>
+
+<div class="card">
+    <h3>💸 سحب</h3>
+
+    <input type="number" id="amount" placeholder="المبلغ">
+    <input type="text" id="account" placeholder="رقم الحساب">
+
+    <button class="withdraw" onclick="withdraw()">طلب سحب</button>
+
+    <p id="result"></p>
+</div>
+
+</div>
+
+<script>
+let tg = window.Telegram.WebApp;
+tg.expand();
+
+let user = tg.initDataUnsafe?.user;
+
+// 👤 عرض صورة البروفايل أو الاسم
+if (user && user.photo_url) {
+    document.getElementById("avatar").innerHTML =
+        `<img src="${user.photo_url}" />`;
+} else if (user) {
+    document.getElementById("avatar").innerText =
+        user.first_name ? user.first_name[0] : "👤";
+}
+
+// إرسال أوامر
+function send(action) {
+    tg.sendData(JSON.stringify({ type: action }));
+}
+
+// سحب
+function withdraw() {
+    let amount = document.getElementById("amount").value;
+    let account = document.getElementById("account").value;
+
+    if (!amount || !account) {
+        document.getElementById("result").innerText = "❌ املأ البيانات";
+        return;
+    }
+
+    tg.sendData(JSON.stringify({
+        type: "withdraw",
+        amount: amount,
+        account: account
+    }));
+
+    document.getElementById("result").innerText = "⏳ تم إرسال الطلب...";
+}
+</script>
+
+</body>
+</html>
